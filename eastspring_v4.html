@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eastspring Portfolio Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Barlow:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --red:#D01428;
+  --red-d:#A80E20;
+  --red-l:#FDEAEA;
+  --red-m:#F5C0C0;
+  --dark:#2D3748;
+  --dark2:#4A5568;
+  --gray:#718096;
+  --border:#DDE3EC;
+  --bg:#F5F7FA;
+  --bg2:#EDF1F7;
+  --white:#FFFFFF;
+  --green:#1A7A52;
+  --green-l:#DFF2EB;
+  --amber:#B05C00;
+  --amber-l:#FEF0D8;
+  --sh:0 2px 10px rgba(45,55,72,.09);
+  --sh-md:0 5px 22px rgba(45,55,72,.13);
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--dark);min-height:100vh;font-size:14px}
+
+/* ── HEADER ── */
+.hdr{background:#fff;border-bottom:4px solid var(--red);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.hdr-in{display:flex;align-items:center;justify-content:space-between;padding:16px 36px}
+/* LOGO SVG */
+.es-logo{display:flex;align-items:center;gap:12px}
+.es-logo svg{height:44px;width:auto}
+.es-logo-divider{width:1px;height:36px;background:var(--border);margin:0 8px}
+.es-tagline{font-size:11px;color:var(--gray);letter-spacing:.07em;text-transform:uppercase;line-height:1.5}
+.hdr-r{display:flex;align-items:center;gap:14px}
+.hdr-date{font-size:12px;color:var(--gray)}
+.hdr-badge{background:var(--red-l);border:1px solid var(--red-m);color:var(--red-d);font-size:10px;font-weight:700;padding:4px 13px;border-radius:20px;letter-spacing:.07em;text-transform:uppercase}
+
+/* ── RED STRIP ── */
+.red-strip{
+  background:var(--red);
+  background-image:repeating-linear-gradient(
+    135deg,
+    rgba(255,255,255,.04) 0px,
+    rgba(255,255,255,.04) 4px,
+    transparent 4px,
+    transparent 12px
+  );
+  height:7px;
+}
+
+/* ── HERO STRIP ── */
+.hero{background:var(--dark);padding:11px 36px;display:flex;align-items:center;gap:0}
+.hs{flex:1;text-align:center;padding:0 16px;position:relative}
+.hs+.hs::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);height:28px;width:1px;background:rgba(255,255,255,.15)}
+.hs .v{font-family:'Barlow',sans-serif;font-size:20px;font-weight:700;color:#fff}
+.hs .l{font-size:10px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+.hs.red .v{color:#FF7070}
+
+/* ── LAYOUT ── */
+.wrap{display:grid;grid-template-columns:420px 1fr;gap:20px;padding:22px 36px 36px;max-width:1440px;margin:0 auto;align-items:start}
+
+/* ── CARD ── */
+.card{background:var(--white);border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--sh);overflow:hidden}
+.card+.card{margin-top:16px}
+.ch{padding:15px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.ct{font-family:'Barlow',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--dark);display:flex;align-items:center;gap:8px}
+.ct-dot{width:8px;height:8px;background:var(--red);border-radius:50%}
+.cb{padding:18px 20px}
+
+/* ── FUND ROWS ── */
+.fund-list{display:flex;flex-direction:column;gap:2px;padding:10px 12px 6px}
+.fi{padding:10px 13px;border-radius:9px;border:1px solid transparent;transition:all .15s}
+.fi:hover{background:var(--red-l);border-color:rgba(208,20,40,.1)}
+.fi.on{background:var(--red-l);border-color:rgba(208,20,40,.18)}
+.fi-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.fi-name{font-size:13px;font-weight:600;color:var(--dark);line-height:1.3}
+.fi-sub{font-size:11px;color:var(--gray);margin-top:1px}
+.fi-rt{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;margin-left:8px}
+.fbadge{font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;letter-spacing:.03em;white-space:nowrap}
+.b-eq{background:#FDEAEA;color:#A80E20;border:1px solid #F0B0B0}
+.b-fi{background:#E6F4EE;color:#0F6640;border:1px solid #90CCA8}
+.b-alt{background:#FEF3E0;color:#8A4800;border:1px solid #E8C880}
+.fi-ret{font-size:12px;font-weight:700;color:var(--red)}
+
+/* ── SLIDER + INPUT ── */
+.si-row{display:flex;align-items:center;gap:8px}
+input[type=range]{flex:1;height:4px;-webkit-appearance:none;appearance:none;border-radius:2px;outline:none;cursor:pointer;background:var(--border)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--red);border:2.5px solid #fff;box-shadow:0 1px 5px rgba(208,20,40,.3);transition:transform .12s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.18)}
+.num-in{width:60px;height:30px;border:1px solid var(--border);border-radius:7px;text-align:center;font-size:14px;font-weight:700;font-family:'Sarabun',sans-serif;color:var(--dark);background:var(--bg2);outline:none;transition:border-color .15s;-moz-appearance:textfield}
+.num-in:focus{border-color:var(--red);background:#fff}
+.num-in::-webkit-inner-spin-button,.num-in::-webkit-outer-spin-button{-webkit-appearance:none}
+.pct-sym{font-size:13px;font-weight:600;color:var(--gray)}
+
+/* ── TOTAL BAR ── */
+.tot{margin:6px 14px 14px;padding:11px 16px;border-radius:9px;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;transition:all .25s}
+.t-ok{background:var(--green-l);border:1px solid #7CCCA8;color:var(--green)}
+.t-warn{background:var(--amber-l);border:1px solid #E8C060;color:var(--amber)}
+.t-err{background:var(--red-l);border:1px solid var(--red-m);color:var(--red-d)}
+.t-lbl{display:flex;align-items:center;gap:8px}
+.t-icon{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+
+/* ── METRICS ── */
+.mx-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:18px}
+.mx{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px 15px;position:relative;overflow:hidden;transition:box-shadow .15s}
+.mx:hover{box-shadow:var(--sh)}
+.mx::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.mx.c-red::before{background:linear-gradient(90deg,var(--red),#F06060)}
+.mx.c-amber::before{background:linear-gradient(90deg,#C07000,#F0A030)}
+.mx.c-green::before{background:linear-gradient(90deg,var(--green),#38B878)}
+.mx.c-dark::before{background:linear-gradient(90deg,var(--dark),var(--dark2))}
+.mx-l{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gray);margin-bottom:5px}
+.mx-v{font-size:26px;font-weight:700;font-family:'Barlow',sans-serif;line-height:1}
+.mx-s{font-size:11px;color:var(--gray);margin-top:3px}
+
+/* ── PORT TYPE BLOCK ── */
+.pt-block{background:linear-gradient(135deg,var(--dark) 0%,var(--dark2) 100%);border-radius:10px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.pt-l .pt-tag{font-size:10px;text-transform:uppercase;letter-spacing:.1em;opacity:.55;margin-bottom:3px;color:#fff}
+.pt-l .pt-name{font-family:'Barlow',sans-serif;font-size:20px;font-weight:700;color:#fff}
+.pt-l .pt-sub{font-size:12px;opacity:.6;color:#fff;margin-top:2px}
+.pt-r{text-align:right}
+.pt-r .pt-tag{font-size:10px;text-transform:uppercase;letter-spacing:.1em;opacity:.55;color:#fff;margin-bottom:3px}
+.pt-r .pt-num{font-family:'Barlow',sans-serif;font-size:28px;font-weight:700;color:#FF8888}
+
+/* ── RISK ── */
+.rk-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gray);margin-bottom:9px}
+.rk-scale{position:relative;height:9px;border-radius:5px;overflow:hidden;background:linear-gradient(90deg,#38B878,#F5C030,#D01428)}
+.rk-needle{position:absolute;top:-3.5px;width:16px;height:16px;border-radius:50%;background:var(--dark);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.22);transform:translateX(-50%);transition:left .5s cubic-bezier(.34,1.56,.64,1)}
+.rk-lbls{display:flex;justify-content:space-between;font-size:10px;color:var(--gray);margin-top:5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.chip{font-size:11px;font-weight:700;padding:3px 11px;border-radius:20px}
+.chip-eq{background:var(--red-l);color:var(--red-d);border:1px solid var(--red-m)}
+.chip-fi{background:var(--green-l);color:var(--green);border:1px solid #90CCA8}
+.chip-alt{background:var(--amber-l);color:var(--amber);border:1px solid #E8C060}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:2px;padding:13px 20px 0;border-bottom:1px solid var(--border);overflow-x:auto}
+.tabs::-webkit-scrollbar{height:0}
+.tbtn{padding:7px 13px;font-size:11px;font-weight:700;border:none;background:none;cursor:pointer;color:var(--gray);border-radius:7px 7px 0 0;border-bottom:2px solid transparent;letter-spacing:.04em;transition:all .15s;font-family:'Sarabun',sans-serif;white-space:nowrap}
+.tbtn.active{color:var(--red);border-bottom-color:var(--red);background:var(--red-l)}
+.tbtn:hover:not(.active){color:var(--dark);background:var(--bg)}
+.tpanel{display:none;padding:18px 20px}
+.tpanel.active{display:block}
+
+/* ── PIE ── */
+.pie-layout{display:flex;align-items:center;gap:18px}
+.pie-wr{position:relative;width:170px;height:170px;flex-shrink:0}
+.pie-ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.pie-ctr-v{font-family:'Barlow',sans-serif;font-size:22px;font-weight:700;color:var(--dark)}
+.pie-ctr-l{font-size:10px;color:var(--gray)}
+.pleg{flex:1;display:flex;flex-direction:column;gap:6px}
+.pli{display:flex;align-items:center;gap:7px;font-size:12px}
+.pld{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+.plp{font-weight:700;color:var(--dark);margin-left:auto}
+
+/* ── CHARTS ── */
+.ch-wr{position:relative;height:248px}
+
+/* ── CRISIS ── */
+.crisis-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.ctab{font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg2);color:var(--gray);cursor:pointer;transition:all .15s;font-family:'Sarabun',sans-serif}
+.ctab.active{color:#fff;border-color:transparent}
+/* asset class toggles */
+.atog{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:5px 12px;border-radius:20px;border:1.5px solid var(--ac,#ccc);background:transparent;color:var(--ac,#666);cursor:pointer;transition:all .15s;font-family:'Sarabun',sans-serif}
+.atog.active{background:var(--ac);color:#fff}
+.atog-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+.atog.active .atog-dot{background:#fff}
+/* crisis stat mini-cards */
+.cstat{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;border-top:3px solid var(--sc,#ccc)}
+.cstat-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--gray);margin-bottom:4px}
+.cstat-v{font-size:18px;font-weight:700;font-family:'Barlow',sans-serif}
+.cstat-s{font-size:10px;color:var(--gray);margin-top:2px}
+
+/* ── DISCLAIMER ── */
+.disc{margin:0 36px 32px;padding:12px 18px;background:rgba(208,20,40,.04);border:1px solid rgba(208,20,40,.12);border-left:3px solid var(--red);border-radius:0 8px 8px 0;font-size:11px;color:var(--gray);line-height:1.75}
+
+/* ── MISC ── */
+.rst-btn{font-size:11px;padding:4px 12px;border:1px solid var(--border);border-radius:7px;background:none;cursor:pointer;color:var(--gray);font-family:'Sarabun',sans-serif;transition:all .15s}
+.rst-btn:hover{background:var(--red-l);border-color:var(--red-m);color:var(--red-d)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.card{animation:fadeUp .32s ease both}
+.wrap>div:nth-child(2) .card:nth-child(1){animation-delay:.06s}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-in">
+    <!-- EASTSPRING LOGO (SVG recreation matching brand) -->
+    <div class="es-logo">
+      <svg viewBox="0 0 260 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- chevron mark -->
+        <path d="M12 18 L24 8 L30 14 L20 22 L30 30 L24 36 Z" fill="#D01428"/>
+        <path d="M22 18 L34 8 L40 14 L30 22 L40 30 L34 36 Z" fill="#D01428" opacity=".65"/>
+        <!-- wordmark: eastspring -->
+        <text x="48" y="24" font-family="'Barlow',sans-serif" font-size="16" font-weight="700" fill="#D01428" letter-spacing="-.2">eastspring</text>
+        <!-- wordmark: investments -->
+        <text x="48" y="43" font-family="'Barlow',sans-serif" font-size="20" font-weight="800" fill="#2D3748" letter-spacing="-.3">investments</text>
+      </svg>
+      <div class="es-logo-divider"></div>
+      <div class="es-tagline">Portfolio Planning Tool<br>Thailand · Wealth Management</div>
+    </div>
+    <div class="hdr-r">
+      <div class="hdr-date" id="hdr-date"></div>
+      <div class="hdr-badge">Think Asia. Think Active.</div>
+    </div>
+  </div>
+</div>
+<div class="red-strip"></div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hs"><div class="v" id="hs-ret">—</div><div class="l">ผลตอบแทน / ปี</div></div>
+  <div class="hs"><div class="v" id="hs-risk">—</div><div class="l">ความเสี่ยง Std Dev</div></div>
+  <div class="hs"><div class="v" id="hs-sharpe">—</div><div class="l">Sharpe Ratio</div></div>
+  <div class="hs red"><div class="v" id="hs-dd">—</div><div class="l">Max Drawdown (est.)</div></div>
+  <div class="hs"><div class="v" id="hs-type">—</div><div class="l">ประเภท Portfolio</div></div>
+</div>
+
+<!-- MAIN -->
+<div class="wrap">
+
+  <!-- LEFT COL -->
+  <div>
+    <div class="card">
+      <div class="ch">
+        <span class="ct"><span class="ct-dot"></span>จัดสรรกองทุน Eastspring</span>
+        <button class="rst-btn" onclick="resetW()">รีเซ็ต</button>
+      </div>
+      <div class="fund-list" id="fund-list"></div>
+      <div class="tot t-ok" id="tot">
+        <div class="t-lbl">
+          <div class="t-icon" id="t-icon" style="background:var(--green)">✓</div>
+          <span>รวมทั้งหมด</span>
+        </div>
+        <span id="tot-pct">100%</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><span class="ct"><span class="ct-dot"></span>ลักษณะ Portfolio</span></div>
+      <div class="cb">
+        <div class="pt-block">
+          <div class="pt-l">
+            <div class="pt-tag">Portfolio Type</div>
+            <div class="pt-name" id="pt-name">—</div>
+            <div class="pt-sub" id="pt-sub">—</div>
+          </div>
+          <div class="pt-r">
+            <div class="pt-tag">ผลตอบแทน / ปี</div>
+            <div class="pt-num" id="pt-ret">—</div>
+          </div>
+        </div>
+        <div class="rk-title">ระดับความเสี่ยงรวม</div>
+        <div class="rk-scale"><div class="rk-needle" id="rk-needle" style="left:40%"></div></div>
+        <div class="rk-lbls"><span>ต่ำ</span><span id="rk-lbl" style="font-weight:700;color:var(--amber)">—</span><span>สูง</span></div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COL -->
+  <div>
+    <!-- METRICS -->
+    <div class="card">
+      <div class="ch"><span class="ct"><span class="ct-dot"></span>สรุปผลตอบแทน &amp; ความเสี่ยง</span></div>
+      <div class="cb">
+        <div class="mx-grid">
+          <div class="mx c-red">
+            <div class="mx-l">ผลตอบแทนคาดการณ์</div>
+            <div class="mx-v" id="mx-ret" style="color:var(--red)">—</div>
+            <div class="mx-s">% ต่อปี (คาดการณ์)</div>
+          </div>
+          <div class="mx c-amber">
+            <div class="mx-l">ความเสี่ยง Std Dev</div>
+            <div class="mx-v" id="mx-risk" style="color:var(--amber)">—</div>
+            <div class="mx-s" id="mx-risk-s">—</div>
+          </div>
+          <div class="mx c-green">
+            <div class="mx-l">Sharpe Ratio</div>
+            <div class="mx-v" id="mx-sharpe" style="color:var(--green)">—</div>
+            <div class="mx-s">ผลตอบแทนต่อหน่วยเสี่ยง</div>
+          </div>
+          <div class="mx c-dark">
+            <div class="mx-l">Max Drawdown (est.)</div>
+            <div class="mx-v" id="mx-dd" style="color:var(--red)">—</div>
+            <div class="mx-s">ประมาณการสูงสุด</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tbtn active" onclick="switchTab('pie',this)">สัดส่วน</button>
+        <button class="tbtn" onclick="switchTab('bar',this)">ผลตอบแทน &amp; ความเสี่ยง</button>
+        <button class="tbtn" onclick="switchTab('scatter',this)">Risk vs Return</button>
+        <button class="tbtn" onclick="switchTab('frontier',this)">Efficient Frontier</button>
+      </div>
+
+      <div class="tpanel active" id="tab-pie">
+        <div class="pie-layout">
+          <div class="pie-wr">
+            <canvas id="pieChart"></canvas>
+            <div class="pie-ctr"><div class="pie-ctr-v" id="pie-n">—</div><div class="pie-ctr-l">กองทุน</div></div>
+          </div>
+          <div class="pleg" id="pie-leg"></div>
+        </div>
+      </div>
+      <div class="tpanel" id="tab-bar"><div class="ch-wr"><canvas id="barChart"></canvas></div></div>
+      <div class="tpanel" id="tab-scatter">
+        <div class="ch-wr"><canvas id="scChart"></canvas></div>
+        <div style="font-size:11px;color:var(--gray);margin-top:8px">⭐ คือ Portfolio ของคุณ · ขนาดวงกลม = สัดส่วน</div>
+      </div>
+      <div class="tpanel" id="tab-frontier">
+        <div class="ch-wr"><canvas id="efChart"></canvas></div>
+        <div style="font-size:11px;color:var(--gray);margin-top:8px">เส้น Efficient Frontier · จุดแดงคือ Portfolio ปัจจุบัน</div>
+      </div>
+    </div>
+
+    <!-- CRISIS CARD -->
+    <div class="card">
+      <div class="ch"><span class="ct"><span class="ct-dot"></span>จำลอง Portfolio ในช่วงวิกฤต</span></div>
+      <div class="cb" style="padding-bottom:16px">
+
+        <!-- Crisis selector -->
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <span style="font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap">เลือกวิกฤต:</span>
+          <div class="crisis-tabs" id="crisis-tabs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
+
+        <!-- Asset class toggle -->
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:16px;flex-wrap:wrap">
+          <span style="font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap">แสดง:</span>
+          <button class="atog active" id="atog-port" onclick="toggleAsset('port')" style="--ac:#2D3748">
+            <span class="atog-dot"></span>Portfolio ของคุณ
+          </button>
+          <button class="atog active" id="atog-eq" onclick="toggleAsset('eq')" style="--ac:#D01428">
+            <span class="atog-dot"></span>หุ้น (Equity)
+          </button>
+          <button class="atog active" id="atog-fi" onclick="toggleAsset('fi')" style="--ac:#1A7A52">
+            <span class="atog-dot"></span>ตราสารหนี้
+          </button>
+          <button class="atog active" id="atog-alt" onclick="toggleAsset('alt')" style="--ac:#C87010">
+            <span class="atog-dot"></span>สินทรัพย์ทางเลือก
+          </button>
+        </div>
+
+        <!-- Single wide chart -->
+        <div style="position:relative;height:300px;width:100%">
+          <canvas id="crisisChart"></canvas>
+        </div>
+
+        <!-- Min/Max callout bar -->
+        <div id="crisis-stats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px"></div>
+
+        <div style="font-size:11px;color:var(--gray);margin-top:12px;line-height:1.65">
+          * ผลตอบแทนสะสม (Cumulative Return %) จำลองจากข้อมูลประวัติศาสตร์ · เปลี่ยนสัดส่วนกองทุนด้านซ้ายเพื่อดูผลกระทบต่อ Portfolio
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="disc">
+  <strong>คำเตือน:</strong> ข้อมูลทั้งหมดในเครื่องมือนี้เป็นเพียงการประมาณการเพื่อการวางแผนเท่านั้น มิใช่การรับรองหรือการคาดการณ์ผลตอบแทนในอนาคต ผลการดำเนินงานในอดีตมิได้เป็นสิ่งยืนยันผลการดำเนินงานในอนาคต ผู้ลงทุนควรศึกษาข้อมูลก่อนตัดสินใจลงทุน · <strong>Eastspring Asset Management (Thailand) Co., Ltd.</strong>
+</div>
+
+<script>
+/* ── FUND DATA ── */
+const FUNDS = [
+  {code:'ES-US500', name:'Eastspring US500 Equity',         region:'หุ้นสหรัฐอเมริกา', tag:'eq',  r:10.5,s:16.5,col:'#C01020'},
+  {code:'ES-GQG',   name:'Eastspring Global Quality Growth',region:'หุ้นทั่วโลก',       tag:'eq',  r:9.8, s:14.2,col:'#E03040'},
+  {code:'ES-TECH',  name:'Eastspring Global Technology',    region:'เทคโนโลยีโลก',      tag:'eq',  r:12.0,s:21.0,col:'#F06070'},
+  {code:'ES-ASIA',  name:'Eastspring Asia Active Equity',   region:'หุ้นเอเชีย',         tag:'eq',  r:8.5, s:17.5,col:'#FF9090'},
+  {code:'ES-JAPAN', name:'Eastspring Japan Equity',         region:'หุ้นญี่ปุ่น',         tag:'eq',  r:7.2, s:15.0,col:'#FFBBBB'},
+  {code:'ES-GINC',  name:'Eastspring Global Income',        region:'ตราสารหนี้โลก',      tag:'fi',  r:4.8, s:6.5, col:'#1A7A52'},
+  {code:'ES-GBOND', name:'Eastspring Global Bond',          region:'พันธบัตรโลก',         tag:'fi',  r:4.0, s:5.2, col:'#38AA72'},
+  {code:'ES-GPROP', name:'Eastspring Global Property',      region:'REITs / อสังหาฯ',    tag:'alt', r:6.5, s:13.0,col:'#C87010'},
+  {code:'ES-GOLD',  name:'Eastspring Gold Singapore',       region:'ทองคำ',               tag:'alt', r:5.5, s:14.5,col:'#E0A030'},
+];
+
+const DEF=[35,25,15,0,0,15,0,10,0];
+const W=[...DEF];
+
+/* ── CRISIS DATA ──
+   5 scenarios × 3 asset classes (eq, fi, alt) — 12 monthly data points
+   Spread over 12 months for better visual spread
+*/
+const CRISES=[
+  {
+    id:'gfc',label:'วิกฤตซับไพรม์ 2008',color:'#D01428',
+    months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    eq: [0,-3.5,-7.2,-5.8,-8.0,-12.4,-10.8,-14.2,-22.5,-38.6,-44.0,-42.0],
+    fi: [0, 1.2, 2.8, 3.5, 4.0,  4.8,  6.2,  7.0,  8.4, 10.2, 11.5, 12.8],
+    alt:[0,-2.0,-5.0,-4.0,-6.0, -9.5, -8.5,-11.0,-18.0,-33.0,-37.5,-36.8],
+  },
+  {
+    id:'covid',label:'COVID-19 2020',color:'#8B20B8',
+    months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    eq: [0,-1.5,-4.0,-28.5,-16.2,-11.0,-5.8, 0.5,  4.0,  2.2,  8.0, 14.5],
+    fi: [0, 1.2, 2.5,  4.8,  5.6,  5.2, 5.0, 5.8,  6.5,  6.2,  5.8,  6.0],
+    alt:[0,-1.0,-3.0,-22.0,-12.5, -8.5,-3.5, 2.0,  5.5,  4.5,  9.5, 13.5],
+  },
+  {
+    id:'dot',label:'Dot-com Crash 2000–01',color:'#D07000',
+    months:['Q1\'00','Q2','Q3','Q4','Q1\'01','Q2','Q3','Q4','Q1\'02','Q2','Q3','Q4'],
+    eq: [0,-2.5,-5.8,-8.0,-14.5,-22.8,-29.0,-32.5,-38.0,-42.0,-40.5,-44.2],
+    fi: [0, 0.8, 2.0, 3.5,  5.0,  6.8,  8.5, 10.0,  9.5, 11.0, 12.5, 13.0],
+    alt:[0,-1.5,-3.5,-5.5,-8.8,-14.2,-18.0,-20.5,-24.0,-26.0,-24.5,-27.0],
+  },
+  {
+    id:'euro',label:'วิกฤตยูโรโซน 2011',color:'#1560A8',
+    months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    eq: [0, 2.2, 4.5, 5.8, 3.0, 0.8,-3.5,-10.2,-18.6,-15.5,-16.5,-14.5],
+    fi: [0, 0.5, 1.2, 1.8, 2.5, 3.2, 4.0,  5.5,  7.0,  6.8,  7.8,  8.5],
+    alt:[0, 1.0, 2.5, 3.2, 1.5,-0.5,-2.5, -7.5,-13.8,-11.5,-12.5,-11.0],
+  },
+  {
+    id:'rate22',label:'ดอกเบี้ยขึ้นเร็ว 2022',color:'#108060',
+    months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    eq: [0,-5.8,-8.5,-5.5,-12.0,-16.5,-20.0,-18.5,-22.0,-24.8,-20.2,-18.5],
+    fi: [0,-4.2,-6.5,-5.0,-8.5,-10.8,-13.5,-14.5,-12.5,-16.0,-14.5,-13.5],
+    alt:[0,-3.0,-5.5,-3.8,-7.5,-10.0,-13.0,-12.5,-10.5,-16.0,-13.5,-12.0],
+  },
+];
+
+let activeCrisis = 0;
+// which asset lines are visible: port, eq, fi, alt
+const assetVis = {port:true, eq:true, fi:true, alt:true};
+
+/* ── BUILD FUND LIST ── */
+function buildList(){
+  const tl={eq:'ตราสารทุน',fi:'ตราสารหนี้',alt:'สินทรัพย์ทางเลือก'};
+  document.getElementById('fund-list').innerHTML=FUNDS.map((f,i)=>`
+    <div class="fi ${W[i]>0?'on':''}" id="fi${i}">
+      <div class="fi-top">
+        <div><div class="fi-name">${f.name}</div><div class="fi-sub">${f.code} · ${f.region}</div></div>
+        <div class="fi-rt">
+          <span class="fbadge b-${f.tag}">${tl[f.tag]}</span>
+          <span class="fi-ret">+${f.r}%/ปี</span>
+        </div>
+      </div>
+      <div class="si-row">
+        <input type="range" min="0" max="100" step="1" value="${W[i]}" id="sl${i}"
+          oninput="syncSlider(${i},this.value)" style="accent-color:${f.col}">
+        <input type="number" min="0" max="100" value="${W[i]}" id="ni${i}"
+          class="num-in" oninput="syncInput(${i},this.value)" onblur="clamp(${i})">
+        <span class="pct-sym">%</span>
+      </div>
+    </div>`).join('');
+  buildCrisisTabs();
+}
+
+function buildCrisisTabs(){
+  document.getElementById('crisis-tabs').innerHTML=CRISES.map((c,i)=>`
+    <button class="ctab ${i===0?'active':''}" id="ctab${i}"
+      onclick="selectCrisis(${i})"
+      style="${i===0?'background:'+c.color+';color:#fff;border-color:'+c.color:''}">
+      ${c.label}
+    </button>`).join('');
+}
+
+function selectCrisis(i){
+  activeCrisis=i;
+  document.querySelectorAll('.ctab').forEach((b,j)=>{
+    if(j===i){b.className='ctab active';b.style.background=CRISES[i].color;b.style.color='#fff';b.style.borderColor=CRISES[i].color}
+    else{b.className='ctab';b.style.background='';b.style.color='';b.style.borderColor=''}
+  });
+  const{wn}=compute();
+  updateCrisis(wn);
+}
+
+function toggleAsset(key){
+  assetVis[key]=!assetVis[key];
+  const btn=document.getElementById('atog-'+key);
+  btn.classList.toggle('active', assetVis[key]);
+  const{wn}=compute();
+  updateCrisis(wn);
+}
+
+function syncSlider(i,v){W[i]=+v;document.getElementById('ni'+i).value=v;document.getElementById('fi'+i).classList.toggle('on',+v>0);updateAll()}
+function syncInput(i,v){const n=Math.min(100,Math.max(0,+v||0));W[i]=n;document.getElementById('sl'+i).value=n;document.getElementById('fi'+i).classList.toggle('on',n>0);updateAll()}
+function clamp(i){const n=Math.min(100,Math.max(0,+document.getElementById('ni'+i).value||0));W[i]=n;document.getElementById('ni'+i).value=n;document.getElementById('sl'+i).value=n;updateAll()}
+function resetW(){DEF.forEach((v,i)=>{W[i]=v;document.getElementById('sl'+i).value=v;document.getElementById('ni'+i).value=v;document.getElementById('fi'+i).classList.toggle('on',v>0)});updateAll()}
+
+/* ── COMPUTE ── */
+function compute(){
+  const tot=W.reduce((a,b)=>a+b,0);
+  const wn=tot>0?W.map(v=>v/tot):W.map(()=>0);
+  const pr=FUNDS.reduce((a,f,i)=>a+wn[i]*f.r,0);
+  const pv=FUNDS.reduce((a,f,i)=>a+wn[i]*wn[i]*f.s*f.s,0);
+  const ps=Math.sqrt(pv);
+  const sharpe=ps>0?(pr-2.5)/ps:0;
+  const dd=ps*2.2;
+  const eq=FUNDS.reduce((a,f,i)=>a+(f.tag==='eq'?wn[i]:0),0)*100;
+  const fi=FUNDS.reduce((a,f,i)=>a+(f.tag==='fi'?wn[i]:0),0)*100;
+  const alt=100-eq-fi;
+  let tp,ts;
+  if(eq>75){tp='Aggressive Growth';ts='เน้นการเติบโตสูง'}
+  else if(eq>55){tp='Growth';ts='เติบโตเป็นหลัก'}
+  else if(eq>40){tp='Balanced';ts='สมดุลการลงทุน'}
+  else if(eq>20){tp='Conservative';ts='รักษาเงินต้นบางส่วน'}
+  else{tp='Income';ts='เน้นรายได้สม่ำเสมอ'}
+  return{tot,wn,pr,ps,sharpe,dd,eq,fi,alt,tp,ts};
+}
+
+function portReturn(crisis,wn){
+  const eqW=FUNDS.reduce((a,f,i)=>a+(f.tag==='eq'?wn[i]:0),0);
+  const fiW=FUNDS.reduce((a,f,i)=>a+(f.tag==='fi'?wn[i]:0),0);
+  const altW=FUNDS.reduce((a,f,i)=>a+(f.tag==='alt'?wn[i]:0),0);
+  return crisis.eq.map((_,m)=>+(eqW*crisis.eq[m]+fiW*crisis.fi[m]+altW*crisis.alt[m]).toFixed(2));
+}
+
+/* ── UPDATE UI ── */
+function updateAll(){
+  const c=compute();
+  const{tot,wn,pr,ps,sharpe,dd,eq,fi,alt,tp,ts}=c;
+  document.getElementById('hs-ret').textContent=pr.toFixed(1)+'%';
+  document.getElementById('hs-risk').textContent=ps.toFixed(1)+'%';
+  document.getElementById('hs-sharpe').textContent=sharpe.toFixed(2);
+  document.getElementById('hs-dd').textContent='-'+dd.toFixed(1)+'%';
+  document.getElementById('hs-type').textContent=tp;
+  document.getElementById('mx-ret').textContent=pr.toFixed(1)+'%';
+  document.getElementById('mx-risk').textContent=ps.toFixed(1)+'%';
+  const rl=ps<6?'ต่ำ':ps<10?'ปานกลาง-ต่ำ':ps<14?'ปานกลาง':ps<18?'ปานกลาง-สูง':'สูง';
+  document.getElementById('mx-risk-s').textContent='ระดับ: '+rl;
+  document.getElementById('mx-sharpe').textContent=sharpe.toFixed(2);
+  document.getElementById('mx-dd').textContent='-'+dd.toFixed(1)+'%';
+  const tb=document.getElementById('tot'),ti=document.getElementById('t-icon');
+  document.getElementById('tot-pct').textContent=tot+'%';
+  if(tot===100){tb.className='tot t-ok';ti.style.background='var(--green)';ti.textContent='✓'}
+  else if(tot>100){tb.className='tot t-err';ti.style.background='var(--red)';ti.textContent='!'}
+  else{tb.className='tot t-warn';ti.style.background='var(--amber)';ti.textContent='…'}
+  document.getElementById('pt-name').textContent=tp;
+  document.getElementById('pt-sub').textContent=ts;
+  document.getElementById('pt-ret').textContent=pr.toFixed(1)+'%';
+  const rp=Math.min(97,Math.max(3,ps/25*100));
+  document.getElementById('rk-needle').style.left=rp.toFixed(0)+'%';
+  document.getElementById('rk-lbl').textContent=rl;
+  document.getElementById('chips').innerHTML=
+    `<span class="chip chip-eq">หุ้น ${eq.toFixed(0)}%</span>`+
+    `<span class="chip chip-fi">ตราสารหนี้ ${fi.toFixed(0)}%</span>`+
+    `<span class="chip chip-alt">สินทรัพย์ทางเลือก ${alt.toFixed(0)}%</span>`;
+  updateCharts(wn,pr,ps);
+}
+
+/* ── CHARTS ── */
+const CH={};
+
+function updateCharts(wn,pr,ps){
+  const active=FUNDS.map((f,i)=>({...f,w:wn[i]})).filter(f=>f.w>0.001);
+  doPie(active); doBar(active); doScatter(wn,pr,ps); doFrontier(pr,ps); updateCrisis(wn);
+}
+
+function doPie(active){
+  document.getElementById('pie-n').textContent=active.length;
+  const data={labels:active.map(f=>f.code),datasets:[{data:active.map(f=>(f.w*100).toFixed(1)),backgroundColor:active.map(f=>f.col+'CC'),borderColor:active.map(f=>f.col),borderWidth:1.5,hoverOffset:7}]};
+  if(CH.pie){CH.pie.data=data;CH.pie.update('none')}
+  else CH.pie=new Chart(document.getElementById('pieChart'),{type:'doughnut',data,options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw}%`}}},cutout:'55%'}});
+  document.getElementById('pie-leg').innerHTML=active.map(f=>`<div class="pli"><span class="pld" style="background:${f.col}"></span><span>${f.code}</span><span class="plp">${(f.w*100).toFixed(0)}%</span></div>`).join('');
+}
+
+function doBar(active){
+  const data={labels:active.map(f=>f.code),datasets:[
+    {label:'ผลตอบแทน (%/ปี)',data:active.map(f=>f.r),backgroundColor:active.map(f=>f.col+'BB'),borderColor:active.map(f=>f.col),borderWidth:1,borderRadius:5},
+    {label:'ความเสี่ยง (%)',data:active.map(f=>f.s),backgroundColor:active.map(f=>f.col+'35'),borderColor:active.map(f=>f.col+'70'),borderWidth:1,borderRadius:5}
+  ]};
+  const opts={responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,max:26,grid:{color:'rgba(45,55,72,.06)'},ticks:{font:{size:10},color:'#718096',callback:v=>v+'%'}},x:{grid:{display:false},ticks:{font:{size:10},color:'#718096',maxRotation:30}}},plugins:{legend:{labels:{font:{size:11},boxWidth:10,padding:10}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.raw}%`}}}};
+  if(CH.bar){CH.bar.data=data;CH.bar.update('none')}
+  else CH.bar=new Chart(document.getElementById('barChart'),{type:'bar',data,options:opts});
+}
+
+function doScatter(wn,pr,ps){
+  const ds=FUNDS.map((f,i)=>({label:f.code,data:[{x:f.s,y:f.r}],backgroundColor:f.col+(wn[i]>0.005?'CC':'28'),borderColor:wn[i]>0.005?f.col:f.col+'44',pointRadius:wn[i]>0.005?6+wn[i]*20:4,pointHoverRadius:9,pointStyle:'circle'}));
+  ds.push({label:'Portfolio',data:[{x:ps,y:pr}],backgroundColor:'#D01428',borderColor:'#D01428',pointRadius:11,pointHoverRadius:13,pointStyle:'star'});
+  const opts={responsive:true,maintainAspectRatio:false,scales:{x:{title:{display:true,text:'ความเสี่ยง — Std Dev (%)',font:{size:11},color:'#718096'},min:0,max:26,grid:{color:'rgba(45,55,72,.06)'},ticks:{font:{size:10},color:'#718096',callback:v=>v+'%'}},y:{title:{display:true,text:'ผลตอบแทน (% / ปี)',font:{size:11},color:'#718096'},min:0,max:14,grid:{color:'rgba(45,55,72,.06)'},ticks:{font:{size:10},color:'#718096',callback:v=>v+'%'}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.raw.x.toFixed(1)}% risk, ${c.raw.y.toFixed(1)}% ret`}}}};
+  if(CH.sc){CH.sc.data={datasets:ds};CH.sc.update('none')}
+  else CH.sc=new Chart(document.getElementById('scChart'),{type:'scatter',data:{datasets:ds},options:opts});
+}
+
+function doFrontier(pr,ps){
+  const pts=[];
+  for(let i=0;i<=30;i++){const e=i/30,f=1-e;pts.push({x:+Math.sqrt(e*e*256+f*f*33.64+2*e*f*.1*16*5.8).toFixed(2),y:+(e*9.5+f*4.4).toFixed(2)})}
+  const data={datasets:[
+    {label:'Efficient Frontier',data:pts,borderColor:'#D01428',backgroundColor:'rgba(208,20,40,.07)',fill:false,tension:.35,pointRadius:0,borderWidth:2.5,showLine:true,type:'line'},
+    {label:'Portfolio ปัจจุบัน',data:[{x:ps,y:pr}],backgroundColor:'#D01428',borderColor:'#D01428',pointRadius:10,pointStyle:'star',type:'scatter'}
+  ]};
+  const opts={responsive:true,maintainAspectRatio:false,scales:{x:{title:{display:true,text:'ความเสี่ยง (Std Dev %)',font:{size:11},color:'#718096'},min:0,max:20,grid:{color:'rgba(45,55,72,.06)'},ticks:{font:{size:10},color:'#718096'}},y:{title:{display:true,text:'ผลตอบแทน (% / ปี)',font:{size:11},color:'#718096'},min:0,max:13,grid:{color:'rgba(45,55,72,.06)'},ticks:{font:{size:10},color:'#718096'}}},plugins:{legend:{labels:{font:{size:11},boxWidth:10}}}};
+  if(CH.ef){CH.ef.data=data;CH.ef.update('none')}
+  else CH.ef=new Chart(document.getElementById('efChart'),{type:'scatter',data,options:opts});
+}
+
+function updateCrisis(wn){
+  const c=CRISES[activeCrisis];
+  const portPts=portReturn(c,wn);
+  const n=c.months.length;
+
+  // Spread x from 0..100 so points fill the full axis regardless of count
+  const xSpread=v=>v*(100/(n-1));
+
+  const mkLine=(label,arr,color,bw,vis)=>({
+    label, hidden:!vis,
+    data:arr.map((v,i)=>({x:xSpread(i), y:v})),
+    borderColor:color,
+    backgroundColor:color.replace(')',',0.07)').replace('rgb','rgba'),
+    fill:false, tension:.35,
+    pointRadius:4, pointHoverRadius:7,
+    pointBackgroundColor:color, pointBorderColor:'#fff', pointBorderWidth:1.5,
+    borderWidth:bw,
+  });
+
+  const datasets=[
+    mkLine('Portfolio ของคุณ', portPts, '#2D3748', 3.5, assetVis.port),
+    mkLine('หุ้น (Equity)',     c.eq,    '#D01428', 2,   assetVis.eq),
+    mkLine('ตราสารหนี้',        c.fi,    '#1A7A52', 2,   assetVis.fi),
+    mkLine('สินทรัพย์ทางเลือก', c.alt,  '#C87010', 2,   assetVis.alt),
+    // zero reference
+    {label:'_zero',hidden:false,
+     data:[{x:0,y:0},{x:100,y:0}],
+     borderColor:'rgba(113,128,150,.25)',borderDash:[5,5],borderWidth:1,
+     pointRadius:0,fill:false,tension:0},
+  ];
+
+  // x-tick labels: map spread x back to month names
+  const tickLabels={};
+  c.months.forEach((m,i)=>{ tickLabels[Math.round(xSpread(i))]=m; });
+
+  const allVals=[...portPts,...c.eq,...c.fi,...c.alt];
+  const yMin=Math.floor(Math.min(...allVals)/5)*5-5;
+  const yMax=Math.ceil(Math.max(...allVals)/5)*5+5;
+
+  const opts={
+    responsive:true, maintainAspectRatio:false,
+    layout:{padding:{left:8,right:16,top:8,bottom:4}},
+    scales:{
+      x:{
+        type:'linear', min:0, max:100,
+        title:{display:true, text:c.label, font:{size:11,weight:'bold'}, color:'#2D3748'},
+        grid:{color:'rgba(45,55,72,.05)', drawBorder:false},
+        ticks:{
+          font:{size:10},color:'#718096',
+          maxTicksLimit:12,
+          callback:(v)=>tickLabels[Math.round(v)]??null,
+          autoSkip:false,
+          maxRotation:30,
+        },
+      },
+      y:{
+        min:yMin, max:yMax,
+        title:{display:true,text:'ผลตอบแทนสะสม (%)',font:{size:11},color:'#718096'},
+        grid:{color:'rgba(45,55,72,.06)', drawBorder:false},
+        ticks:{font:{size:10},color:'#718096',callback:v=>v>0?'+'+v+'%':v+'%'},
+      }
+    },
+    plugins:{
+      legend:{
+        display:true, position:'top',
+        labels:{font:{size:11},boxWidth:12,padding:16,
+          filter:item=>item.text!=='_zero'}
+      },
+      tooltip:{
+        mode:'index', intersect:false,
+        callbacks:{
+          title:ctx=>{
+            const xv=ctx[0]?.raw?.x;
+            return tickLabels[Math.round(xv)]??'';
+          },
+          label:ctx=>{
+            if(ctx.dataset.label==='_zero')return null;
+            const v=ctx.raw.y;
+            return` ${ctx.dataset.label}: ${v>=0?'+':''}${v.toFixed(1)}%`;
+          }
+        }
+      }
+    },
+    animation:{duration:300}
+  };
+
+  if(CH.crisis){
+    CH.crisis.data={datasets};
+    CH.crisis.options=opts;
+    CH.crisis.update('active');
+  } else {
+    CH.crisis=new Chart(document.getElementById('crisisChart'),{type:'line',data:{datasets},options:opts});
+  }
+
+  // ── stat mini-cards ──
+  const portMin=Math.min(...portPts), portMax=Math.max(...portPts);
+  const portFinal=portPts[portPts.length-1];
+  const eqFinal=c.eq[c.eq.length-1];
+  const fiFinal=c.fi[c.fi.length-1];
+  const altFinal=c.alt[c.alt.length-1];
+
+  const fmt=v=>(v>=0?'<span style="color:var(--green)">+'+v.toFixed(1)+'%</span>':'<span style="color:var(--red)">'+v.toFixed(1)+'%</span>');
+  document.getElementById('crisis-stats').innerHTML=`
+    <div class="cstat" style="--sc:#2D3748">
+      <div class="cstat-lbl">Portfolio ณ สิ้นสุด</div>
+      <div class="cstat-v">${fmt(portFinal)}</div>
+      <div class="cstat-s">ต่ำสุด: ${portMin.toFixed(1)}%</div>
+    </div>
+    <div class="cstat" style="--sc:#D01428">
+      <div class="cstat-lbl">หุ้น ณ สิ้นสุด</div>
+      <div class="cstat-v">${fmt(eqFinal)}</div>
+      <div class="cstat-s">ต่ำสุด: ${Math.min(...c.eq).toFixed(1)}%</div>
+    </div>
+    <div class="cstat" style="--sc:#1A7A52">
+      <div class="cstat-lbl">ตราสารหนี้ ณ สิ้นสุด</div>
+      <div class="cstat-v">${fmt(fiFinal)}</div>
+      <div class="cstat-s">สูงสุด: +${Math.max(...c.fi).toFixed(1)}%</div>
+    </div>
+    <div class="cstat" style="--sc:#C87010">
+      <div class="cstat-lbl">สินทรัพย์ทางเลือก</div>
+      <div class="cstat-v">${fmt(altFinal)}</div>
+      <div class="cstat-s">ต่ำสุด: ${Math.min(...c.alt).toFixed(1)}%</div>
+    </div>`;
+}
+
+function switchTab(tab,btn){
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tpanel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+/* ── INIT ── */
+document.getElementById('hdr-date').textContent=new Date().toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'});
+buildList();
+updateAll();
+</script>
+</body>
+</html>
